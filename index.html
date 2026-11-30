@@ -1,0 +1,1804 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Digital Diary by Advocate Manish Shakdvipi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            carbon: {
+              950: '#070709',
+              900: '#09090B',
+              850: '#121215',
+              800: '#18181B',
+              700: '#27272A',
+              600: '#3F3F46',
+            },
+            gold: {
+              300: '#FDE047',
+              400: '#F5C542',
+              500: '#D4AF37',
+              600: '#B59024',
+            },
+            crimson: {
+              400: '#F87171',
+              500: '#EF4444',
+              600: '#DC2626',
+              900: '#450A0A',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    input[type="date"],
+    input[type="time"],
+    select {
+      color-scheme: dark;
+    }
+
+    /* Physical Advocate Diary Ruled Register Lines */
+    .diary-ruled-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 41px,
+        #27272A 41px,
+        #27272A 42px
+      );
+    }
+
+    .diary-notes-ruled {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        #27272A 27px,
+        #27272A 28px
+      );
+      line-height: 28px;
+    }
+
+    /* Clean thin scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3F3F46;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    /* Bottom Sheet Slide Animation */
+    @keyframes slideUpSheet {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .sheet-animate {
+      animation: slideUpSheet 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-carbon-900 text-neutral-100 flex flex-col pb-32 selection:bg-gold-500 selection:text-carbon-950">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Custom Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-carbon-800 border border-carbon-600 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center gap-2.5 text-crimson-500 mb-2">
+        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        <h3 id="confirm-title" class="text-base font-bold text-white">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-xs text-neutral-300 mb-5 leading-relaxed">Are you sure?</p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl bg-carbon-700 active:bg-carbon-600 text-white text-xs font-semibold">
+          Cancel
+        </button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl bg-crimson-600 active:bg-crimson-500 text-white text-xs font-bold">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOP STICKY HEADER: FULL BRANDING + 2-TAB SWITCHER + DATE BAR            -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-carbon-950/95 backdrop-blur-md border-b border-carbon-700 shadow-xl">
+    <div class="max-w-3xl mx-auto px-3 pt-2.5 pb-2.5">
+      
+      <!-- Row 1: Full Un-truncated Two-Line Branding + Backup Gear -->
+      <div class="flex items-center justify-between gap-2 pb-2">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-carbon-950 shrink-0 shadow-md">
+            <i class="fa-solid fa-scale-balanced text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-[11px] font-semibold tracking-wider uppercase text-neutral-200 leading-tight">
+              Digital Diary by
+            </p>
+            <h1 class="text-[17px] sm:text-xl font-serif font-bold text-gold-400 leading-tight">
+              Advocate Manish Shakdvipi
+            </h1>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-open-backup"
+          title="Backup & Restore"
+          aria-label="Backup & Restore"
+          class="w-10 h-10 rounded-xl bg-carbon-800 active:bg-carbon-700 border border-carbon-600 text-gold-400 flex items-center justify-center shrink-0"
+        >
+          <i class="fa-solid fa-gear text-base"></i>
+        </button>
+      </div>
+
+      <!-- Row 2: Two-Tab Switcher ("Diary Register" | "Appts & Outside") -->
+      <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-carbon-700">
+        <button
+          type="button"
+          id="tab-btn-diary"
+          class="py-2 px-2 rounded-xl text-xs font-bold bg-gold-500 text-carbon-950 transition text-center shadow-sm"
+        >
+          <i class="fa-solid fa-book-open mr-1"></i> Diary Register
+        </button>
+        <button
+          type="button"
+          id="tab-btn-appts"
+          class="py-2 px-2 rounded-xl text-xs font-semibold bg-carbon-800 text-neutral-300 border border-carbon-600 transition text-center"
+        >
+          <i class="fa-solid fa-calendar-days mr-1"></i> Appts & Outside
+        </button>
+      </div>
+
+      <!-- Row 3: Diary Date Bar (Big Gold Day Number + Month/Year/Weekday + Nav) -->
+      <div id="diary-date-bar" class="pt-2 flex items-center justify-between gap-1.5">
+        <!-- Left: Big Gold Day Number + Month/Year + Weekday -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="diary-big-day" class="text-3xl sm:text-4xl font-serif font-bold text-gold-400 leading-none px-0.5 shrink-0">
+            30
+          </div>
+          <div class="border-l border-carbon-600 pl-2.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="diary-month-year" class="text-xs sm:text-sm font-bold text-white leading-tight">
+                November 2026
+              </span>
+              <span id="diary-day-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-gold-500 text-carbon-950">
+                TODAY
+              </span>
+            </div>
+            <div id="diary-weekday" class="text-[11px] text-neutral-400 font-medium leading-tight mt-0.5">
+              Monday
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Prev < | Date Picker | Next > | Today -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            id="btn-prev-day"
+            aria-label="Previous Day"
+            class="w-9 h-9 rounded-xl bg-carbon-800 active:bg-carbon-700 border border-carbon-600 text-gold-400 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+
+          <div class="relative w-9 sm:w-auto sm:px-2.5 h-9 rounded-xl bg-carbon-800 border border-gold-500/50 flex items-center justify-center gap-1.5 text-xs font-semibold text-gold-400 overflow-hidden">
+            <i class="fa-regular fa-calendar text-xs pointer-events-none"></i>
+            <span class="hidden sm:inline pointer-events-none">Jump</span>
+            <input
+              type="date"
+              id="diary-date-picker"
+              aria-label="Select Diary Date"
+              class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="btn-next-day"
+            aria-label="Next Day"
+            class="w-9 h-9 rounded-xl bg-carbon-800 active:bg-carbon-700 border border-carbon-600 text-gold-400 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+
+          <button
+            type="button"
+            id="btn-today"
+            class="px-2.5 h-9 rounded-xl bg-carbon-800 active:bg-gold-500 active:text-carbon-950 border border-carbon-600 text-[11px] font-bold text-white"
+          >
+            Today
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1 (DEFAULT): TODAY'S COURT DIARY REGISTER (PORTRAIT MOBILE)        -->
+  <!-- ======================================================================= -->
+  <main id="view-diary" class="flex-1 max-w-3xl w-full mx-auto px-2.5 sm:px-4 pt-2.5 space-y-3">
+
+    <!-- Availability Status Banner (FREE DAY / X HEARINGS / OUTSIDE ALERT) -->
+    <div id="availability-banner" class="px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- COURT REGISTER TABLE (Exact Order: Case Name -> Case No. -> Court Name -> Stage -> Previous Date -> Next Date -> Notes) -->
+    <section class="bg-carbon-850 border border-carbon-700 rounded-xl overflow-hidden shadow-xl">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[760px] border-collapse text-left">
+          <thead>
+            <tr class="bg-carbon-950 border-b-2 border-gold-500/70 text-[10px] uppercase tracking-wider font-bold text-gold-400">
+              <th class="sticky left-0 z-10 bg-carbon-950 py-2.5 px-2.5 border-r border-carbon-700 w-[165px] max-w-[175px]">
+                Case Name
+              </th>
+              <th class="py-2.5 px-2.5 border-r border-carbon-700 w-[100px]">
+                Case No.
+              </th>
+              <th class="py-2.5 px-2.5 border-r border-carbon-700 w-[130px]">
+                Court Name
+              </th>
+              <th class="py-2.5 px-2.5 border-r border-carbon-700 w-[105px]">
+                Stage
+              </th>
+              <th class="py-2.5 px-2.5 border-r border-carbon-700 w-[92px]">
+                Previous Date
+              </th>
+              <th class="py-2.5 px-2.5 border-r border-carbon-700 w-[95px]">
+                Next Date
+              </th>
+              <th class="py-2.5 px-2.5 min-w-[145px]">
+                Notes
+              </th>
+            </tr>
+          </thead>
+          <tbody id="diary-register-tbody" class="divide-y divide-carbon-700/90 text-xs diary-ruled-bg">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div class="bg-carbon-950/90 px-3 py-1.5 border-t border-carbon-700 flex items-center justify-between text-[10px] text-neutral-400">
+        <span><i class="fa-solid fa-hand-pointer text-gold-400 mr-1"></i>Tap row to edit or set Next Date</span>
+        <span><i class="fa-solid fa-arrows-left-right text-gold-400 mr-1"></i>Swipe table horizontally</span>
+      </div>
+    </section>
+
+    <!-- DAILY GENERAL APPOINTMENTS & OUTSTATION STRIP (Shown if any exist on this date) -->
+    <section id="day-appointments-section" class="hidden bg-carbon-800 border border-carbon-700 rounded-xl p-3 space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Appointments & Outside on This Date</span>
+        </h2>
+        <button type="button" id="btn-inline-add-appt" class="text-[11px] font-bold text-gold-400 underline">
+          + Add
+        </button>
+      </div>
+      <div id="day-appointments-list" class="space-y-2"></div>
+    </section>
+
+    <!-- CHAMBER DAILY NOTES SECTION -->
+    <section class="bg-carbon-850 border border-carbon-700 rounded-xl p-3 shadow-lg">
+      <div class="flex items-center justify-between mb-1.5">
+        <label for="chamber-daily-notes" class="text-xs font-bold text-gold-400 flex items-center gap-2">
+          <i class="fa-solid fa-pen-nib text-gold-400"></i>
+          <span>Chamber Daily Notes & Remarks</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <span id="notes-status-text" class="text-[10px] text-neutral-400">Auto-saved</span>
+          <button type="button" id="btn-save-daily-note" class="px-2.5 py-1 rounded-lg bg-carbon-700 active:bg-gold-500 active:text-carbon-950 text-[10px] font-bold text-gold-400 border border-gold-500/40">
+            Save Note
+          </button>
+        </div>
+      </div>
+      <textarea
+        id="chamber-daily-notes"
+        rows="3"
+        placeholder="Write daily chamber notes, filing reminders, or clerk instructions here..."
+        class="w-full bg-transparent text-xs text-white placeholder-neutral-500 focus:outline-none diary-notes-ruled resize-none px-1"
+      ></textarea>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: APPOINTMENTS & OUTSIDE / OUTSTATION OVERVIEW                    -->
+  <!-- ======================================================================= -->
+  <main id="view-appts" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 pt-3 space-y-3">
+    <div class="bg-carbon-800 border border-carbon-700 rounded-xl p-3.5 flex items-center justify-between gap-2">
+      <div>
+        <p class="text-[10px] uppercase tracking-wider text-neutral-200 font-semibold leading-tight">
+          Digital Diary by
+        </p>
+        <p class="text-sm font-serif font-bold text-gold-400 leading-tight mb-1">
+          Advocate Manish Shakdvipi
+        </p>
+        <h2 class="text-sm font-bold text-white">Appointments & Outside Schedule</h2>
+      </div>
+      <button type="button" id="btn-view2-new-appt" class="px-3.5 py-2.5 rounded-xl bg-gold-500 active:bg-gold-400 text-carbon-950 text-xs font-bold shrink-0 shadow">
+        + New Entry
+      </button>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="grid grid-cols-3 gap-1.5 bg-carbon-800 p-1 rounded-xl border border-carbon-700">
+      <button type="button" id="filter-appt-upcoming" class="py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-carbon-950">
+        Upcoming
+      </button>
+      <button type="button" id="filter-appt-outside" class="py-1.5 rounded-lg text-xs font-semibold text-neutral-300">
+        Outside Only
+      </button>
+      <button type="button" id="filter-appt-all" class="py-1.5 rounded-lg text-xs font-semibold text-neutral-300">
+        All
+      </button>
+    </div>
+
+    <div id="all-appts-container" class="space-y-2.5">
+      <!-- Populated dynamically -->
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM FIXED ACTION BAR (WITH 24PX BOTTOM SAFE-AREA CLEARANCE)          -->
+  <!-- ======================================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-carbon-950/95 backdrop-blur-md border-t border-carbon-700 px-3 pt-2.5 pb-6 shadow-2xl">
+    <div class="max-w-3xl mx-auto grid grid-cols-2 gap-2.5">
+      <!-- Primary Gold Button: + Add Court Case -->
+      <button
+        type="button"
+        id="btn-bottom-add-case"
+        class="py-3 px-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 active:scale-[0.98] text-carbon-950 font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition"
+      >
+        <i class="fa-solid fa-gavel"></i>
+        <span>+ Add Court Case</span>
+      </button>
+
+      <!-- Secondary Dark/Gold-Border Button: + Appt / Outside -->
+      <button
+        type="button"
+        id="btn-bottom-add-appt"
+        class="py-3 px-3 rounded-xl bg-carbon-800 active:bg-carbon-700 border border-gold-500/60 text-gold-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition"
+      >
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span>+ Appt / Outside</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM SHEET 1: ADD / EDIT COURT CASE                                   -->
+  <!-- ======================================================================= -->
+  <div id="case-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/80 backdrop-blur-xs">
+    <div id="case-sheet-panel" class="bg-carbon-800 border-t-2 border-gold-500 rounded-t-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 pb-8 shadow-2xl sheet-animate">
+      
+      <!-- Drag Handle & Two-Line Mandatory Branding -->
+      <div class="w-10 h-1 bg-carbon-600 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-carbon-700">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-200 leading-tight">
+            Digital Diary by
+          </p>
+          <p class="text-base font-serif font-bold text-gold-400 leading-tight">
+            Advocate Manish Shakdvipi
+          </p>
+          <h3 id="case-sheet-heading" class="text-sm font-bold text-white mt-1">
+            Add Court Case
+          </h3>
+        </div>
+        <button type="button" id="btn-close-case-sheet" aria-label="Close" class="w-9 h-9 rounded-full bg-carbon-700 active:bg-carbon-600 text-neutral-200 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="case-form" class="mt-3.5 space-y-3.5" novalidate>
+        <input type="hidden" id="case-id" />
+
+        <!-- Diary Page Date -->
+        <div>
+          <label for="case-date" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            Diary Page Date <span class="text-crimson-500">*</span>
+          </label>
+          <input type="date" id="case-date" required class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <!-- 1. Case Name (Party Names, required) -->
+        <div>
+          <label for="case-parties" class="block text-[11px] font-bold uppercase text-gold-400 mb-1">
+            1. Case Name (Party vs Party) <span class="text-crimson-500">*</span>
+          </label>
+          <input type="text" id="case-parties" required placeholder="e.g., Ramesh Kumar vs. State of Rajasthan" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <!-- 2. Case Number -->
+        <div>
+          <label for="case-number" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            2. Case No. <span class="text-crimson-500">*</span>
+          </label>
+          <input type="text" id="case-number" required placeholder="e.g., Cr. Case 142/2026" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <!-- 3. Court Name (Text Input + Interactive Saved Courts Dropdown Selector) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="case-court" class="text-[11px] font-bold uppercase text-gold-400">
+              3. Court Name <span class="text-crimson-500">*</span>
+            </label>
+            <span class="text-[10px] text-neutral-400">Auto-saves new courts</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              type="text"
+              id="case-court"
+              required
+              placeholder="Type or select court..."
+              class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-gold-500/60 text-gold-300 font-semibold placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400"
+            />
+            <select
+              id="saved-courts-select"
+              aria-label="Select Saved Court"
+              class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400"
+            >
+              <option value="">-- Saved Courts Dropdown --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Stage (with quick-tap stage pills) -->
+        <div>
+          <label for="case-stage" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            4. Stage
+          </label>
+          <input type="text" id="case-stage" placeholder="e.g., Evidence / Arguments / Framing of Charge" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+          <div id="stage-quick-pills" class="flex items-center gap-1.5 overflow-x-auto pt-1.5 pb-0.5">
+            <button type="button" data-stage="Evidence" class="stage-pill shrink-0 px-2.5 py-1 rounded-lg bg-carbon-900 border border-carbon-600 active:border-gold-400 text-[10px] font-medium text-neutral-200">Evidence</button>
+            <button type="button" data-stage="Arguments" class="stage-pill shrink-0 px-2.5 py-1 rounded-lg bg-carbon-900 border border-carbon-600 active:border-gold-400 text-[10px] font-medium text-neutral-200">Arguments</button>
+            <button type="button" data-stage="Framing of Charge" class="stage-pill shrink-0 px-2.5 py-1 rounded-lg bg-carbon-900 border border-carbon-600 active:border-gold-400 text-[10px] font-medium text-neutral-200">Framing of Charge</button>
+            <button type="button" data-stage="Notice" class="stage-pill shrink-0 px-2.5 py-1 rounded-lg bg-carbon-900 border border-carbon-600 active:border-gold-400 text-[10px] font-medium text-neutral-200">Notice</button>
+            <button type="button" data-stage="Judgment" class="stage-pill shrink-0 px-2.5 py-1 rounded-lg bg-carbon-900 border border-carbon-600 active:border-gold-400 text-[10px] font-medium text-neutral-200">Judgment</button>
+          </div>
+        </div>
+
+        <!-- 5. Previous Date & 6. Next Date -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="case-prev-date" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+              5. Previous Date
+            </label>
+            <input type="date" id="case-prev-date" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-neutral-300 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label for="case-next-date" class="block text-[11px] font-bold uppercase text-gold-400 mb-1">
+              6. Next Date
+            </label>
+            <input type="date" id="case-next-date" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <!-- Live Next Date Availability Status Box -->
+        <div id="next-date-status-box" class="hidden p-3 rounded-xl border space-y-2">
+          <div id="next-date-status-text" class="text-xs leading-snug"></div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-gold-400 cursor-pointer pt-1.5 border-t border-white/10">
+            <input type="checkbox" id="case-carry-forward" checked class="w-4 h-4 accent-gold-500 rounded" />
+            <span>Auto carry-forward entry to Next Date page</span>
+          </label>
+        </div>
+
+        <!-- 7. Notes -->
+        <div>
+          <label for="case-notes" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            7. Notes
+          </label>
+          <textarea id="case-notes" rows="2" placeholder="Remarks, order summary, or client instructions..." class="w-full px-3 py-2 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-gold-400"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-carbon-700">
+          <button type="submit" id="btn-submit-case" class="w-full py-3 rounded-xl bg-gold-500 active:bg-gold-400 text-carbon-950 font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i>
+            <span>Save Case Entry</span>
+          </button>
+
+          <button type="button" id="btn-save-jump-next" class="hidden w-full py-2.5 rounded-xl bg-carbon-950 active:bg-carbon-700 border border-gold-500 text-gold-400 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span>Save & Jump to Next Date Page</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button type="button" id="btn-delete-case" class="hidden w-full py-2.5 rounded-xl bg-crimson-900/40 active:bg-crimson-900/60 border border-crimson-500/40 text-crimson-400 font-semibold text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-trash"></i>
+            <span>Delete Entry</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM SHEET 2: ADD APPOINTMENT OR MARK OUTSIDE / OUTSTATION            -->
+  <!-- ======================================================================= -->
+  <div id="appt-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/80 backdrop-blur-xs">
+    <div id="appt-sheet-panel" class="bg-carbon-800 border-t-2 border-gold-500 rounded-t-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 pb-8 shadow-2xl sheet-animate">
+      
+      <div class="w-10 h-1 bg-carbon-600 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-carbon-700">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-200 leading-tight">
+            Digital Diary by
+          </p>
+          <p class="text-base font-serif font-bold text-gold-400 leading-tight">
+            Advocate Manish Shakdvipi
+          </p>
+          <h3 class="text-sm font-bold text-white mt-1">
+            Schedule Appointment or Mark Outside
+          </h3>
+        </div>
+        <button type="button" id="btn-close-appt-sheet" aria-label="Close" class="w-9 h-9 rounded-full bg-carbon-700 active:bg-carbon-600 text-neutral-200 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="appt-form" class="mt-3.5 space-y-3.5" novalidate>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="appt-date" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+              Date <span class="text-crimson-500">*</span>
+            </label>
+            <input type="date" id="appt-date" required class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label for="appt-time" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+              Time
+            </label>
+            <input type="time" id="appt-time" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div id="appt-date-status" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+
+        <!-- Mark Date as OUTSIDE / OUTSTATION Toggle -->
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-crimson-900/35 border border-crimson-500/60 cursor-pointer">
+          <input type="checkbox" id="appt-outside-toggle" class="mt-0.5 w-4 h-4 accent-crimson-500 rounded" />
+          <div>
+            <span class="block text-xs font-bold text-crimson-400 uppercase">Mark Date as OUTSIDE / OUTSTATION</span>
+            <span class="block text-[11px] text-neutral-300 mt-0.5">Triggers a Red Warning if you select this date for a court hearing.</span>
+          </div>
+        </label>
+
+        <div>
+          <label for="appt-category" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            Category
+          </label>
+          <select id="appt-category" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400">
+            <option value="Client Consultation">Client Consultation</option>
+            <option value="Drafting">Drafting</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Personal">Personal</option>
+            <option value="Outside / Outstation">OUTSIDE / OUTSTATION</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="appt-title" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            Title / Client & Destination <span class="text-crimson-500">*</span>
+          </label>
+          <input type="text" id="appt-title" required placeholder="e.g., Mr. Sharma Consultation / High Court Jodhpur" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <div>
+          <label for="appt-notes" class="block text-[11px] font-semibold uppercase text-neutral-300 mb-1">
+            Notes / Contact
+          </label>
+          <input type="text" id="appt-notes" placeholder="Phone number, chamber room, or travel notes..." class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-carbon-600 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 active:bg-gold-400 text-carbon-950 font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Save to Calendar</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: BACKUP, RESTORE & DEMO DATA                                      -->
+  <!-- ======================================================================= -->
+  <div id="backup-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/85 backdrop-blur-xs p-4">
+    <div id="backup-modal-panel" class="bg-carbon-800 border border-carbon-600 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between border-b border-carbon-700 pb-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-200 leading-tight">
+            Digital Diary by
+          </p>
+          <p class="text-base font-serif font-bold text-gold-400 leading-tight">
+            Advocate Manish Shakdvipi
+          </p>
+        </div>
+        <button type="button" id="btn-close-backup" aria-label="Close" class="w-8 h-8 rounded-full bg-carbon-700 text-neutral-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" id="btn-export-json" class="w-full py-3 px-4 rounded-xl bg-carbon-900 active:bg-carbon-700 border border-gold-500/50 text-gold-400 text-xs font-bold flex items-center justify-between">
+          <span><i class="fa-solid fa-download mr-2"></i>Download Diary Backup (JSON)</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-xl bg-carbon-900 active:bg-carbon-700 border border-carbon-600 text-white text-xs font-bold flex items-center justify-between cursor-pointer">
+          <span><i class="fa-solid fa-upload mr-2 text-gold-400"></i>Restore Backup File (JSON)</span>
+          <i class="fa-solid fa-chevron-right text-neutral-400"></i>
+          <input type="file" id="input-import-json" accept=".json" class="hidden" />
+        </label>
+
+        <button type="button" id="btn-load-sample" class="w-full py-3 px-4 rounded-xl bg-carbon-900 active:bg-carbon-700 border border-carbon-600 text-neutral-200 text-xs font-semibold flex items-center justify-between">
+          <span><i class="fa-solid fa-wand-magic-sparkles mr-2 text-gold-400"></i>Load Sample Cases to Test</span>
+          <i class="fa-solid fa-chevron-right text-neutral-400"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SAFE STORAGE + PROGRAMMATIC EVENT BINDINGS (100% RELIABLE)              -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. SAFE STORAGE HELPER (Never throws SecurityError in sandboxed iframes)
+      // -----------------------------------------------------------------------
+      const StorageHelper = (function () {
+        const memoryFallback = {};
+        let canUseLocalStorage = false;
+
+        try {
+          const testKey = '__diary_storage_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          canUseLocalStorage = true;
+        } catch (err) {
+          canUseLocalStorage = false;
+        }
+
+        return {
+          get(key, fallbackValue) {
+            try {
+              const raw = canUseLocalStorage
+                ? window.localStorage.getItem(key)
+                : Object.prototype.hasOwnProperty.call(memoryFallback, key)
+                  ? memoryFallback[key]
+                  : null;
+              if (raw === null || raw === undefined) return fallbackValue;
+              return JSON.parse(raw);
+            } catch (e) {
+              return fallbackValue;
+            }
+          },
+          set(key, value) {
+            try {
+              const serialized = JSON.stringify(value);
+              if (canUseLocalStorage) {
+                window.localStorage.setItem(key, serialized);
+              } else {
+                memoryFallback[key] = serialized;
+              }
+              return true;
+            } catch (e) {
+              try {
+                memoryFallback[key] = JSON.stringify(value);
+              } catch (_) {}
+              return false;
+            }
+          }
+        };
+      })();
+
+      // -----------------------------------------------------------------------
+      // 2. STATE & CONSTANTS
+      // -----------------------------------------------------------------------
+      const KEYS = {
+        CASES: 'adv_manish_shakdvipi_cases_v3',
+        APPTS: 'adv_manish_shakdvipi_appts_v3',
+        COURTS: 'adv_manish_shakdvipi_courts_v3',
+        NOTES: 'adv_manish_shakdvipi_notes_v3'
+      };
+
+      const DEFAULT_COURTS = [
+        'District & Sessions Court',
+        'ADJ Court',
+        'CJM Court',
+        'ACJM Court',
+        'Civil Judge (Sr. Div.)',
+        'Civil Judge (Jr. Div.)',
+        'Family Court',
+        'High Court',
+        'MACT Tribunal',
+        'SDM / Revenue Court'
+      ];
+
+      const appState = {
+        activeTab: 'diary',
+        selectedDate: getTodayISO(),
+        apptFilter: 'upcoming',
+        cases: [],
+        appointments: [],
+        courts: [],
+        dailyNotes: {}
+      };
+
+      let pendingConfirmCallback = null;
+      let noteDebounceTimer = null;
+
+      // -----------------------------------------------------------------------
+      // 3. UTILITY HELPERS
+      // -----------------------------------------------------------------------
+      function getTodayISO() {
+        const now = new Date();
+        const offsetMs = now.getTimezoneOffset() * 60000;
+        return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
+      }
+
+      function formatDisplayDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string' || !isoStr.includes('-')) return '';
+        const parts = isoStr.split('-').map(Number);
+        if (parts.length !== 3) return isoStr;
+        const [y, m, d] = parts;
+        const dt = new Date(y, m - 1, d);
+        const day = String(d).padStart(2, '0');
+        const month = dt.toLocaleDateString('en-IN', { month: 'short' });
+        const yr = String(y).slice(-2);
+        return `${day}-${month}-${yr}`;
+      }
+
+      function createId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function saveAllState() {
+        StorageHelper.set(KEYS.CASES, appState.cases);
+        StorageHelper.set(KEYS.APPTS, appState.appointments);
+        StorageHelper.set(KEYS.COURTS, appState.courts);
+        StorageHelper.set(KEYS.NOTES, appState.dailyNotes);
+      }
+
+      function loadAllState() {
+        const savedCases = StorageHelper.get(KEYS.CASES, []);
+        const savedAppts = StorageHelper.get(KEYS.APPTS, []);
+        const savedCourts = StorageHelper.get(KEYS.COURTS, null);
+        const savedNotes = StorageHelper.get(KEYS.NOTES, {});
+
+        appState.cases = Array.isArray(savedCases) ? savedCases : [];
+        appState.appointments = Array.isArray(savedAppts) ? savedAppts : [];
+        appState.courts = Array.isArray(savedCourts) && savedCourts.length > 0 ? savedCourts : [...DEFAULT_COURTS];
+        appState.dailyNotes = savedNotes && typeof savedNotes === 'object' ? savedNotes : {};
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. TOAST & CUSTOM CONFIRM DIALOG
+      // -----------------------------------------------------------------------
+      function showToast(message, variant) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const styles = {
+          success: 'bg-carbon-800 border-gold-500 text-gold-300',
+          warning: 'bg-crimson-900 border-crimson-500 text-white',
+          error: 'bg-crimson-900 border-crimson-500 text-crimson-200',
+          info: 'bg-carbon-800 border-carbon-600 text-white'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-bold text-center transition-opacity duration-200 ${styles[variant] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 2800);
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. DATE STATUS & NAVIGATION
+      // -----------------------------------------------------------------------
+      function getDateScheduleInfo(isoDate) {
+        const cases = appState.cases.filter((c) => c.date === isoDate);
+        const appts = appState.appointments.filter((a) => a.date === isoDate);
+        const outsideList = appts.filter((a) => Boolean(a.isOutstation));
+
+        return {
+          cases,
+          appts,
+          isOutside: outsideList.length > 0,
+          outsideReasons: outsideList.map((item) => item.title),
+          isFree: cases.length === 0 && appts.length === 0
+        };
+      }
+
+      function setActiveTab(tabName) {
+        appState.activeTab = tabName;
+        const diaryView = document.getElementById('view-diary');
+        const apptsView = document.getElementById('view-appts');
+        const dateBar = document.getElementById('diary-date-bar');
+        const tabDiaryBtn = document.getElementById('tab-btn-diary');
+        const tabApptsBtn = document.getElementById('tab-btn-appts');
+
+        if (tabName === 'diary') {
+          diaryView.classList.remove('hidden');
+          apptsView.classList.add('hidden');
+          dateBar.classList.remove('hidden');
+
+          tabDiaryBtn.className = 'py-2 px-2 rounded-xl text-xs font-bold bg-gold-500 text-carbon-950 transition text-center shadow-sm';
+          tabApptsBtn.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-carbon-800 text-neutral-300 border border-carbon-600 transition text-center';
+          renderDiaryRegister();
+        } else {
+          diaryView.classList.add('hidden');
+          apptsView.classList.remove('hidden');
+          dateBar.classList.add('hidden');
+
+          tabApptsBtn.className = 'py-2 px-2 rounded-xl text-xs font-bold bg-gold-500 text-carbon-950 transition text-center shadow-sm';
+          tabDiaryBtn.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-carbon-800 text-neutral-300 border border-carbon-600 transition text-center';
+          renderAppointmentsOverview();
+        }
+      }
+
+      function selectDiaryDate(isoDate) {
+        if (!isoDate) return;
+        appState.selectedDate = isoDate;
+        const picker = document.getElementById('diary-date-picker');
+        if (picker) picker.value = isoDate;
+        if (appState.activeTab !== 'diary') {
+          setActiveTab('diary');
+        } else {
+          renderDiaryRegister();
+        }
+      }
+
+      function stepDiaryDate(deltaDays) {
+        const [y, m, d] = appState.selectedDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        const offsetMs = dt.getTimezoneOffset() * 60000;
+        const nextIso = new Date(dt.getTime() - offsetMs).toISOString().split('T')[0];
+        selectDiaryDate(nextIso);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. RENDER DEFAULT VIEW: TODAY'S COURT DIARY REGISTER
+      // -----------------------------------------------------------------------
+      function renderDiaryRegister() {
+        const isoDate = appState.selectedDate;
+        const todayIso = getTodayISO();
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+
+        // Date Bar
+        document.getElementById('diary-big-day').textContent = String(d);
+        document.getElementById('diary-month-year').textContent = dt.toLocaleDateString('en-IN', {
+          month: 'long',
+          year: 'numeric'
+        });
+        document.getElementById('diary-weekday').textContent = dt.toLocaleDateString('en-IN', {
+          weekday: 'long'
+        });
+
+        const badge = document.getElementById('diary-day-badge');
+        if (isoDate === todayIso) {
+          badge.textContent = 'TODAY';
+          badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-gold-500 text-carbon-950';
+        } else if (isoDate > todayIso) {
+          badge.textContent = 'UPCOMING';
+          badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-gold-500/20 text-gold-400 border border-gold-500/40';
+        } else {
+          badge.textContent = 'PAST';
+          badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-carbon-700 text-neutral-300';
+        }
+
+        // Availability Banner
+        const info = getDateScheduleInfo(isoDate);
+        const banner = document.getElementById('availability-banner');
+
+        if (info.isOutside) {
+          banner.className = 'px-3 py-2.5 rounded-xl border bg-crimson-900/50 border-crimson-500 text-white flex items-center justify-between gap-2 text-xs';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-triangle-exclamation text-crimson-500 shrink-0"></i>
+              <span class="truncate"><strong class="text-crimson-400">OUTSIDE / OUTSTATION ALERT:</strong> ${escapeHtml(info.outsideReasons.join(', '))}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-crimson-600 text-white text-[10px] font-bold shrink-0">OUTSIDE</span>
+          `;
+        } else if (info.isFree) {
+          banner.className = 'px-3 py-2.5 rounded-xl border bg-carbon-800 border-gold-500/40 text-neutral-100 flex items-center justify-between gap-2 text-xs';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-gold-400"></i>
+              <span><strong class="text-gold-400">FREE DAY</strong> — No hearings or appointments</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/40 text-[10px] font-bold shrink-0">FREE</span>
+          `;
+        } else {
+          banner.className = 'px-3 py-2.5 rounded-xl border bg-carbon-800 border-carbon-600 text-neutral-100 flex items-center justify-between gap-2 text-xs';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-gavel text-gold-400"></i>
+              <span><strong class="text-gold-400">${info.cases.length} Hearing(s)</strong> & <strong>${info.appts.length} Appt(s)</strong> Scheduled</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-gold-500 text-carbon-950 text-[10px] font-bold shrink-0">SCHEDULED</span>
+          `;
+        }
+
+        // Court Register Table Rows:
+        // 1. CASE NAME | 2. CASE NO. | 3. COURT NAME | 4. STAGE | 5. PREVIOUS DATE | 6. NEXT DATE | 7. NOTES
+        const tbody = document.getElementById('diary-register-tbody');
+        let html = info.cases
+          .map((item) => {
+            const nextInfo = item.nextDate ? getDateScheduleInfo(item.nextDate) : null;
+            const outsideWarn =
+              nextInfo && nextInfo.isOutside
+                ? `<i class="fa-solid fa-triangle-exclamation text-crimson-500 ml-1" title="Next Date is marked Outside!"></i>`
+                : '';
+
+            return `
+              <tr data-case-id="${escapeHtml(item.id)}" class="case-data-row hover:bg-gold-500/10 active:bg-gold-500/20 cursor-pointer transition">
+                <td class="sticky left-0 z-10 bg-carbon-850 py-2.5 px-2.5 border-r border-carbon-700 align-top max-w-[175px]">
+                  <div class="font-bold text-white leading-snug break-words">${escapeHtml(item.parties)}</div>
+                </td>
+                <td class="py-2.5 px-2.5 border-r border-carbon-700 font-bold text-gold-300 align-top whitespace-nowrap">
+                  ${escapeHtml(item.caseNumber)}
+                </td>
+                <td class="py-2.5 px-2.5 border-r border-carbon-700 font-semibold text-gold-400 align-top leading-snug">
+                  ${escapeHtml(item.courtName)}
+                </td>
+                <td class="py-2.5 px-2.5 border-r border-carbon-700 text-[11px] text-neutral-200 align-top leading-snug">
+                  ${escapeHtml(item.stage || '—')}
+                </td>
+                <td class="py-2.5 px-2.5 border-r border-carbon-700 text-[11px] text-neutral-400 align-top whitespace-nowrap">
+                  ${
+                    item.prevDate
+                      ? `<button type="button" data-jump-date="${escapeHtml(item.prevDate)}" class="jump-date-btn underline decoration-dotted text-neutral-300 hover:text-gold-400">${formatDisplayDate(item.prevDate)}</button>`
+                      : '—'
+                  }
+                </td>
+                <td class="py-2.5 px-2.5 border-r border-carbon-700 align-top whitespace-nowrap">
+                  ${
+                    item.nextDate
+                      ? `<button type="button" data-jump-date="${escapeHtml(item.nextDate)}" class="jump-date-btn inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/40 text-[11px] font-bold">
+                          <span>${formatDisplayDate(item.nextDate)}</span>
+                          <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                        </button>${outsideWarn}`
+                      : `<span class="text-[11px] text-crimson-400 font-semibold">+ Set</span>`
+                  }
+                </td>
+                <td class="py-2.5 px-2.5 text-[11px] text-neutral-300 align-top leading-snug">
+                  ${escapeHtml(item.notes || '—')}
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Empty ruled lines (tap any line to open Add Court Case sheet)
+        const minLines = 8;
+        const blankCount = Math.max(0, minLines - info.cases.length);
+        for (let i = 0; i < blankCount; i++) {
+          const hint = i === 0 && info.cases.length === 0 ? '+ Tap to add case...' : '';
+          html += `
+            <tr class="empty-ruled-row h-[42px] hover:bg-white/[0.03] active:bg-gold-500/10 cursor-pointer">
+              <td class="sticky left-0 z-10 bg-carbon-850 border-r border-carbon-700 px-2.5 text-[11px] text-neutral-500 font-medium">${hint}</td>
+              <td class="border-r border-carbon-700"></td>
+              <td class="border-r border-carbon-700"></td>
+              <td class="border-r border-carbon-700"></td>
+              <td class="border-r border-carbon-700"></td>
+              <td class="border-r border-carbon-700"></td>
+              <td></td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = html;
+
+        // Daily Appointments Strip
+        const apptSection = document.getElementById('day-appointments-section');
+        const apptList = document.getElementById('day-appointments-list');
+        if (info.appts.length === 0) {
+          apptSection.classList.add('hidden');
+        } else {
+          apptSection.classList.remove('hidden');
+          apptList.innerHTML = info.appts
+            .map((a) => {
+              const isOut = Boolean(a.isOutstation);
+              return `
+                <div class="p-2.5 rounded-xl border ${isOut ? 'bg-crimson-900/35 border-crimson-500/60' : 'bg-carbon-900 border-carbon-600'} flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${isOut ? 'bg-crimson-600 text-white' : 'bg-gold-500/20 text-gold-400'}">
+                        ${isOut ? 'OUTSIDE' : escapeHtml(a.type)}
+                      </span>
+                      ${a.time ? `<span class="text-[11px] text-neutral-300 font-semibold">${escapeHtml(a.time)}</span>` : ''}
+                    </div>
+                    <p class="text-xs font-bold ${isOut ? 'text-crimson-400' : 'text-white'} mt-1 truncate">${escapeHtml(a.title)}</p>
+                    ${a.notes ? `<p class="text-[11px] text-neutral-400 truncate">${escapeHtml(a.notes)}</p>` : ''}
+                  </div>
+                  <button type="button" data-delete-appt="${escapeHtml(a.id)}" aria-label="Delete Appointment" class="delete-appt-btn p-2 text-neutral-400 active:text-crimson-400 shrink-0">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        // Load Chamber Daily Notes
+        const notesInput = document.getElementById('chamber-daily-notes');
+        notesInput.value = appState.dailyNotes[isoDate] || '';
+        document.getElementById('notes-status-text').textContent = appState.dailyNotes[isoDate] ? 'Saved' : 'Auto-saved';
+      }
+
+      function persistCurrentDailyNote(showToastFeedback) {
+        const text = document.getElementById('chamber-daily-notes').value;
+        const statusEl = document.getElementById('notes-status-text');
+        if (text.trim()) {
+          appState.dailyNotes[appState.selectedDate] = text;
+        } else {
+          delete appState.dailyNotes[appState.selectedDate];
+        }
+        saveAllState();
+        statusEl.textContent = 'Saved';
+        if (showToastFeedback) {
+          showToast('Chamber daily note saved.', 'success');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. ADD / EDIT COURT CASE BOTTOM SHEET
+      // -----------------------------------------------------------------------
+      function populateSavedCourtsDropdown(selectedValue) {
+        const selectEl = document.getElementById('saved-courts-select');
+        let opts = '<option value="">-- Saved Courts Dropdown --</option>';
+        appState.courts.forEach((court) => {
+          const isSelected = selectedValue && court.toLowerCase() === selectedValue.toLowerCase() ? 'selected' : '';
+          opts += `<option value="${escapeHtml(court)}" ${isSelected}>${escapeHtml(court)}</option>`;
+        });
+        selectEl.innerHTML = opts;
+      }
+
+      function openCaseBottomSheet(caseId) {
+        const sheet = document.getElementById('case-sheet');
+        const heading = document.getElementById('case-sheet-heading');
+        const deleteBtn = document.getElementById('btn-delete-case');
+        const jumpBtn = document.getElementById('btn-save-jump-next');
+        const statusBox = document.getElementById('next-date-status-box');
+
+        document.getElementById('case-form').reset();
+        statusBox.classList.add('hidden');
+
+        if (caseId) {
+          const existing = appState.cases.find((c) => c.id === caseId);
+          if (!existing) return;
+
+          heading.textContent = 'Edit Court Case';
+          document.getElementById('case-id').value = existing.id;
+          document.getElementById('case-date').value = existing.date;
+          document.getElementById('case-parties').value = existing.parties || '';
+          document.getElementById('case-number').value = existing.caseNumber || '';
+          document.getElementById('case-court').value = existing.courtName || '';
+          document.getElementById('case-stage').value = existing.stage || '';
+          document.getElementById('case-prev-date').value = existing.prevDate || '';
+          document.getElementById('case-next-date').value = existing.nextDate || '';
+          document.getElementById('case-notes').value = existing.notes || '';
+          document.getElementById('case-carry-forward').checked = true;
+
+          populateSavedCourtsDropdown(existing.courtName);
+          deleteBtn.classList.remove('hidden');
+
+          if (existing.nextDate) {
+            updateNextDatePreview();
+            jumpBtn.classList.remove('hidden');
+          } else {
+            jumpBtn.classList.add('hidden');
+          }
+        } else {
+          heading.textContent = 'Add Court Case';
+          document.getElementById('case-id').value = '';
+          document.getElementById('case-date').value = appState.selectedDate;
+          document.getElementById('case-carry-forward').checked = true;
+
+          populateSavedCourtsDropdown('');
+          deleteBtn.classList.add('hidden');
+          jumpBtn.classList.add('hidden');
+        }
+
+        sheet.classList.remove('hidden');
+        sheet.classList.add('flex');
+      }
+
+      function closeCaseBottomSheet() {
+        const sheet = document.getElementById('case-sheet');
+        sheet.classList.add('hidden');
+        sheet.classList.remove('flex');
+      }
+
+      function updateNextDatePreview() {
+        const nextDate = document.getElementById('case-next-date').value;
+        const box = document.getElementById('next-date-status-box');
+        const textEl = document.getElementById('next-date-status-text');
+        const jumpBtn = document.getElementById('btn-save-jump-next');
+
+        if (!nextDate) {
+          box.classList.add('hidden');
+          jumpBtn.classList.add('hidden');
+          return;
+        }
+
+        jumpBtn.classList.remove('hidden');
+        const info = getDateScheduleInfo(nextDate);
+        box.classList.remove('hidden');
+
+        if (info.isOutside) {
+          box.className = 'p-3 rounded-xl border bg-crimson-900/50 border-crimson-500 text-white space-y-2';
+          textEl.innerHTML = `
+            <span class="font-bold text-crimson-400 uppercase block"><i class="fa-solid fa-triangle-exclamation mr-1"></i> RED WARNING: Marked OUTSIDE on ${formatDisplayDate(nextDate)}!</span>
+            <span class="text-[11px] text-neutral-200">Reason: ${escapeHtml(info.outsideReasons.join(', '))}. (${info.cases.length} case(s) already listed).</span>
+          `;
+        } else if (info.isFree) {
+          box.className = 'p-3 rounded-xl border bg-emerald-950/45 border-emerald-500/40 text-emerald-200 space-y-2';
+          textEl.innerHTML = `
+            <span class="font-bold text-emerald-400 block"><i class="fa-solid fa-circle-check mr-1"></i> ${formatDisplayDate(nextDate)} is FREE</span>
+            <span class="text-[11px] text-neutral-200">No court cases or appointments scheduled on this date yet.</span>
+          `;
+        } else {
+          box.className = 'p-3 rounded-xl border bg-gold-500/15 border-gold-500/50 text-gold-200 space-y-2';
+          textEl.innerHTML = `
+            <span class="font-bold text-gold-400 block"><i class="fa-solid fa-calendar-day mr-1"></i> ${formatDisplayDate(nextDate)} Busy Notice</span>
+            <span class="text-[11px] text-neutral-100">Already has <strong>${info.cases.length} Case(s)</strong> & <strong>${info.appts.length} Appt(s)</strong> listed.</span>
+          `;
+        }
+      }
+
+      function processSaveCase(shouldJumpAfter) {
+        const id = document.getElementById('case-id').value.trim();
+        const date = document.getElementById('case-date').value;
+        const parties = document.getElementById('case-parties').value.trim();
+        const caseNumber = document.getElementById('case-number').value.trim();
+        const courtName = document.getElementById('case-court').value.trim();
+        const stage = document.getElementById('case-stage').value.trim();
+        const prevDate = document.getElementById('case-prev-date').value;
+        const nextDate = document.getElementById('case-next-date').value;
+        const notes = document.getElementById('case-notes').value.trim();
+        const carryForward = document.getElementById('case-carry-forward').checked;
+
+        if (!date || !parties || !caseNumber || !courtName) {
+          showToast('Please enter Diary Date, Case Name, Case No., and Court Name.', 'error');
+          return;
+        }
+
+        // Auto-save new Court Name to persistent list
+        if (!appState.courts.some((c) => c.toLowerCase() === courtName.toLowerCase())) {
+          appState.courts.unshift(courtName);
+        }
+
+        if (id) {
+          const index = appState.cases.findIndex((c) => c.id === id);
+          if (index !== -1) {
+            appState.cases[index] = {
+              ...appState.cases[index],
+              date,
+              parties,
+              caseNumber,
+              courtName,
+              stage,
+              prevDate,
+              nextDate,
+              notes
+            };
+          }
+        } else {
+          appState.cases.push({
+            id: createId('case'),
+            date,
+            parties,
+            caseNumber,
+            courtName,
+            stage,
+            prevDate,
+            nextDate,
+            notes
+          });
+        }
+
+        // Automatic Next Date Carry-Forward without duplicates
+        let carriedOver = false;
+        if (nextDate && carryForward && nextDate !== date) {
+          const existingFuture = appState.cases.find(
+            (c) =>
+              c.date === nextDate &&
+              c.caseNumber.toLowerCase() === caseNumber.toLowerCase() &&
+              c.courtName.toLowerCase() === courtName.toLowerCase()
+          );
+
+          if (!existingFuture) {
+            appState.cases.push({
+              id: createId('case'),
+              date: nextDate,
+              parties,
+              caseNumber,
+              courtName,
+              stage,
+              prevDate: date,
+              nextDate: '',
+              notes
+            });
+            carriedOver = true;
+          } else {
+            existingFuture.parties = parties;
+            existingFuture.stage = stage || existingFuture.stage;
+            existingFuture.prevDate = date;
+            if (notes) existingFuture.notes = notes;
+          }
+        }
+
+        saveAllState();
+        closeCaseBottomSheet();
+
+        if (shouldJumpAfter && nextDate) {
+          selectDiaryDate(nextDate);
+          showToast(`Saved & jumped to ${formatDisplayDate(nextDate)}!`, 'info');
+        } else {
+          if (appState.selectedDate !== date) {
+            selectDiaryDate(date);
+          } else {
+            renderDiaryRegister();
+          }
+          showToast(
+            carriedOver
+              ? `Case Saved & carried forward to ${formatDisplayDate(nextDate)}`
+              : 'Case Saved to Diary',
+            'success'
+          );
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. APPOINTMENTS & OUTSIDE / OUTSTATION SHEET + VIEW 2
+      // -----------------------------------------------------------------------
+      function openApptBottomSheet(useSelectedDiaryDate) {
+        const sheet = document.getElementById('appt-sheet');
+        document.getElementById('appt-form').reset();
+        document.getElementById('appt-date').value = useSelectedDiaryDate ? appState.selectedDate : getTodayISO();
+        updateApptDateStatus();
+        sheet.classList.remove('hidden');
+        sheet.classList.add('flex');
+      }
+
+      function closeApptBottomSheet() {
+        const sheet = document.getElementById('appt-sheet');
+        sheet.classList.add('hidden');
+        sheet.classList.remove('flex');
+      }
+
+      function updateApptDateStatus() {
+        const dateVal = document.getElementById('appt-date').value;
+        const statusEl = document.getElementById('appt-date-status');
+        if (!dateVal) {
+          statusEl.classList.add('hidden');
+          return;
+        }
+
+        const info = getDateScheduleInfo(dateVal);
+        statusEl.classList.remove('hidden');
+        if (info.isOutside) {
+          statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-crimson-900/45 border-crimson-500 text-crimson-300';
+          statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Already marked <strong>OUTSIDE</strong> (${escapeHtml(info.outsideReasons.join(', '))}).`;
+        } else if (!info.isFree) {
+          statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-gold-500/15 border-gold-500/40 text-gold-300';
+          statusEl.innerHTML = `<i class="fa-solid fa-calendar-check mr-1"></i> Has <strong>${info.cases.length} Case(s)</strong> & <strong>${info.appts.length} Appt(s)</strong>.`;
+        } else {
+          statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-emerald-950/45 border-emerald-500/35 text-emerald-300';
+          statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${formatDisplayDate(dateVal)} is currently <strong>FREE</strong>.`;
+        }
+      }
+
+      function processSaveAppointment() {
+        const date = document.getElementById('appt-date').value;
+        const time = document.getElementById('appt-time').value;
+        const category = document.getElementById('appt-category').value;
+        const isOutside =
+          document.getElementById('appt-outside-toggle').checked || category === 'Outside / Outstation';
+        const title = document.getElementById('appt-title').value.trim();
+        const notes = document.getElementById('appt-notes').value.trim();
+
+        if (!date || !title) {
+          showToast('Please enter Date and Title.', 'error');
+          return;
+        }
+
+        appState.appointments.push({
+          id: createId('appt'),
+          date,
+          time,
+          type: isOutside ? 'Outside / Outstation' : category,
+          isOutstation: isOutside,
+          title,
+          notes
+        });
+
+        saveAllState();
+        closeApptBottomSheet();
+
+        if (appState.activeTab === 'diary') {
+          renderDiaryRegister();
+        } else {
+          renderAppointmentsOverview();
+        }
+
+        showToast(
+          isOutside
+            ? `Marked ${formatDisplayDate(date)} as OUTSIDE / OUTSTATION`
+            : `Saved to Calendar for ${formatDisplayDate(date)}`,
+          isOutside ? 'warning' : 'success'
+        );
+      }
+
+      function setAppointmentsFilter(filterName) {
+        appState.apptFilter = filterName;
+        ['upcoming', 'outside', 'all'].forEach((name) => {
+          const btn = document.getElementById(`filter-appt-${name}`);
+          if (!btn) return;
+          btn.className =
+            name === filterName
+              ? 'py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-carbon-950'
+              : 'py-1.5 rounded-lg text-xs font-semibold text-neutral-300';
+        });
+        renderAppointmentsOverview();
+      }
+
+      function renderAppointmentsOverview() {
+        const container = document.getElementById('all-appts-container');
+        const today = getTodayISO();
+        let items = [...appState.appointments];
+
+        if (appState.apptFilter === 'upcoming') {
+          items = items.filter((a) => a.date >= today);
+        } else if (appState.apptFilter === 'outside') {
+          items = items.filter((a) => Boolean(a.isOutstation));
+        }
+
+        items.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 bg-carbon-800 border border-dashed border-carbon-600 rounded-2xl">
+              <p class="text-xs text-neutral-300 font-medium">No appointments or outstation blocks found.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = items
+          .map((a) => {
+            const isOut = Boolean(a.isOutstation);
+            return `
+              <div class="p-3.5 rounded-xl border ${isOut ? 'bg-crimson-900/30 border-crimson-500/60' : 'bg-carbon-800 border-carbon-600'} flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold ${isOut ? 'text-crimson-400' : 'text-gold-400'}">${formatDisplayDate(a.date)}</span>
+                    ${a.time ? `<span class="text-[11px] text-neutral-300">${escapeHtml(a.time)}</span>` : ''}
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${isOut ? 'bg-crimson-600 text-white' : 'bg-gold-500/20 text-gold-400'}">
+                      ${isOut ? 'OUTSIDE' : escapeHtml(a.type)}
+                    </span>
+                  </div>
+                  <p class="text-sm font-bold ${isOut ? 'text-crimson-400' : 'text-white'} mt-1 truncate">${escapeHtml(a.title)}</p>
+                  ${a.notes ? `<p class="text-xs text-neutral-400 truncate">${escapeHtml(a.notes)}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-open-day="${escapeHtml(a.date)}" class="open-day-btn px-2.5 py-1.5 rounded-lg bg-carbon-900 active:bg-carbon-700 border border-carbon-600 text-[11px] font-bold text-gold-400">
+                    Open Day
+                  </button>
+                  <button type="button" data-delete-appt="${escapeHtml(a.id)}" aria-label="Delete" class="delete-appt-btn p-2 rounded-lg bg-carbon-900 border border-carbon-600 text-neutral-400 active:text-crimson-400">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. BACKUP, RESTORE & SAMPLE DATA
+      // -----------------------------------------------------------------------
+      function openBackupModal() {
+        const modal = document.getElementById('backup-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeBackupModal() {
+        const modal = document.getElementById('backup-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function exportDiaryJson() {
+        try {
+          const payload = {
+            app: 'Digital Diary by Advocate Manish Shakdvipi',
+            exportedAt: new Date().toISOString(),
+            cases: appState.cases,
+            appointments: appState.appointments,
+            courts: appState.courts,
+            dailyNotes: appState.dailyNotes
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `Adv_Manish_Shakdvipi_Diary_${getTodayISO()}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          closeBackupModal();
+          showToast('Backup JSON downloaded.', 'success');
+        } catch (err) {
+          showToast('Could not download backup in this browser.', 'error');
+        }
+      }
+
+      function importDiaryJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (!Array.isArray(parsed.cases)) throw new Error('Invalid format');
+            appState.cases = parsed.cases;
+            appState.appointments = Array.isArray(parsed.appointments) ? parsed.appointments : [];
+            if (Array.isArray(parsed.courts) && parsed.courts.length > 0) {
+              appState.courts = parsed.courts;
+            }
+            if (parsed.dailyNotes && typeof parsed.dailyNotes === 'object') {
+              appState.dailyNotes = parsed.dailyNotes;
+            }
+            saveAllState();
+            closeBackupModal();
+            renderDiaryRegister();
+            showToast('Diary backup restored!', 'success');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function loadSampleCases() {
+        closeBackupModal();
+        const today = getTodayISO();
+        const [y, m, d] = today.split('-').map(Number);
+        const offsetMs = new Date().getTimezoneOffset() * 60000;
+        const plus3 = new Date(new Date(y, m - 1, d + 3).getTime() - offsetMs).toISOString().split('T')[0];
+        const plus5 = new Date(new Date(y, m - 1, d + 5).getTime() - offsetMs).toISOString().split('T')[0];
+        const minus7 = new Date(new Date(y, m - 1, d - 7).getTime() - offsetMs).toISOString().split('T')[0];
+
+        appState.cases.push(
+          {
+            id: createId('case'),
+            date: today,
+            parties: 'Maheshwari Builders vs. State & Ors.',
+            caseNumber: 'CS 214/2026',
+            courtName: 'Civil Judge (Sr. Div.)',
+            stage: 'Arguments',
+            prevDate: minus7,
+            nextDate: plus3,
+            notes: 'Written arguments filed on TI application.'
+          },
+          {
+            id: createId('case'),
+            date: today,
+            parties: 'State vs. Mohan Lal & Ors.',
+            caseNumber: 'Cr. Case 89/2025',
+            courtName: 'ACJM Court',
+            stage: 'Evidence',
+            prevDate: minus7,
+            nextDate: '',
+            notes: 'Cross-examination of PW-3.'
+          },
+          {
+            id: createId('case'),
+            date: plus3,
+            parties: 'Maheshwari Builders vs. State & Ors.',
+            caseNumber: 'CS 214/2026',
+            courtName: 'Civil Judge (Sr. Div.)',
+            stage: 'Arguments',
+            prevDate: today,
+            nextDate: '',
+            notes: 'Written arguments filed on TI application.'
+          }
+        );
+
+        appState.appointments.push({
+          id: createId('appt'),
+          date: plus5,
+          time: '09:30',
+          type: 'Outside / Outstation',
+          isOutstation: true,
+          title: 'High Court Hearing at Jodhpur',
+          notes: 'Outstation - do not take local dates.'
+        });
+
+        appState.dailyNotes[today] = '1. Collect certified copy in CS 214/2026.\n2. Client consultation with Mr. Rathore at 5:30 PM.';
+        saveAllState();
+        selectDiaryDate(today);
+        showToast('Sample cases & outstation alert loaded!', 'success');
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. PROGRAMMATIC EVENT LISTENERS (DOMContentLoaded)
+      // -----------------------------------------------------------------------
+      function bindAllEvents() {
+        // Top Header Tabs & Backup Gear
+        document.getElementById('tab-btn-diary').addEventListener('click', () => setActiveTab('diary'));
+        document.getElementById('tab-btn-appts').addEventListener('click', () => setActiveTab('appts'));
+        document.getElementById('btn-open-backup').addEventListener('click', openBackupModal);
+
+        // Date Navigation Bar
+        document.getElementById('btn-prev-day').addEventListener('click', () => stepDiaryDate(-1));
+        document.getElementById('btn-next-day').addEventListener('click', () => stepDiaryDate(1));
+        document.getElementById('btn-today').addEventListener('click', () => selectDiaryDate(getTodayISO()));
+        document.getElementById('diary-date-picker').addEventListener('change', (e) => {
+          if (e.target.value) selectDiaryDate(e.target.value);
+        });
+
+        // Bottom Action Bar Buttons
+        document.getElementById('btn-bottom-add-case').addEventListener('click', () => openCaseBottomSheet(null));
+        document.getElementById('btn-bottom-add-appt').addEventListener('click', () => openApptBottomSheet(true));
+
+        // Event Delegation for Register Table (Data Rows, Empty Ruled Lines, Jump Date Buttons)
+        document.getElementById('diary-register-tbody').addEventListener('click', (e) => {
+          const jumpBtn = e.target.closest('.jump-date-btn');
+          if (jumpBtn) {
+            e.stopPropagation();
+            const targetDate = jumpBtn.getAttribute('data-jump-date');
+            if (targetDate) selectDiaryDate(targetDate);
+            return;
+          }
+
+          const dataRow = e.target.closest('.case-data-row');
+          if (dataRow) {
+            const caseId = dataRow.getAttribute('data-case-id');
+            if (caseId) openCaseBottomSheet(caseId);
+            return;
+          }
+
+          const emptyRow = e.target.closest('.empty-ruled-row');
+          if (emptyRow) {
+            openCaseBottomSheet(null);
+          }
+        });
+
+        // Daily Appointments Strip & Inline "+ Add"
+        document.getElementById('btn-inline-add-appt').addEventListener('click', () => openApptBottomSheet(true));
+        document.getElementById('day-appointments-list').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.delete-appt-btn');
+          if (delBtn) {
+            const apptId = delBtn.getAttribute('data-delete-appt');
+            openConfirmModal('Delete Entry', 'Remove this appointment or outstation block?', () => {
+              appState.appointments = appState.appointments.filter((a) => a.id !== apptId);
+              saveAllState();
+              renderDiaryRegister();
+              showToast('Entry deleted.', 'info');
+            });
+          }
+        });
+
+        // Chamber Daily Notes (Auto-save + Explicit Save Button)
+        document.getElementById('chamber-daily-notes').addEventListener('input', () => {
+          document.getElementById('notes-status-text').textContent = 'Saving...';
+          clearTimeout(noteDebounceTimer);
+          noteDebounceTimer = setTimeout(() => persistCurrentDailyNote(false), 300);
+        });
+        document.getElementById('btn-save-daily-note').addEventListener('click', () => persistCurrentDailyNote(true));
+
+        // View 2 (Appointments & Outside Overview)
+        document.getElementById('btn-view2-new-appt').addEventListener('click', () => openApptBottomSheet(false));
+        document.getElementById('filter-appt-upcoming').addEventListener('click', () => setAppointmentsFilter('upcoming'));
+        document.getElementById('filter-appt-outside').addEventListener('click', () => setAppointmentsFilter('outside'));
+        document.getElementById('filter-appt-all').addEventListener('click', () => setAppointmentsFilter('all'));
+
+        document.getElementById('all-appts-container').addEventListener('click', (e) => {
+          const openDayBtn = e.target.closest('.open-day-btn');
+          if (openDayBtn) {
+            const dateVal = openDayBtn.getAttribute('data-open-day');
+            if (dateVal) selectDiaryDate(dateVal);
+            return;
+          }
+
+          const delBtn = e.target.closest('.delete-appt-btn');
+          if (delBtn) {
+            const apptId = delBtn.getAttribute('data-delete-appt');
+            openConfirmModal('Delete Entry', 'Remove this appointment or outstation block?', () => {
+              appState.appointments = appState.appointments.filter((a) => a.id !== apptId);
+              saveAllState();
+              renderAppointmentsOverview();
+              showToast('Entry deleted.', 'info');
+            });
+          }
+        });
+
+        // Case Bottom Sheet Controls & Form
+        document.getElementById('btn-close-case-sheet').addEventListener('click', closeCaseBottomSheet);
+        document.getElementById('case-sheet').addEventListener('click', (e) => {
+          if (e.target.id === 'case-sheet') closeCaseBottomSheet();
+        });
+
+        document.getElementById('saved-courts-select').addEventListener('change', (e) => {
+          if (e.target.value) {
+            document.getElementById('case-court').value = e.target.value;
+          }
+        });
+
+        document.getElementById('stage-quick-pills').addEventListener('click', (e) => {
+          const pill = e.target.closest('.stage-pill');
+          if (pill) {
+            document.getElementById('case-stage').value = pill.getAttribute('data-stage') || '';
+          }
+        });
+
+        document.getElementById('case-next-date').addEventListener('change', updateNextDatePreview);
+        document.getElementById('case-next-date').addEventListener('input', updateNextDatePreview);
+
+        document.getElementById('case-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          processSaveCase(false);
+        });
+
+        document.getElementById('btn-save-jump-next').addEventListener('click', () => processSaveCase(true));
+
+        document.getElementById('btn-delete-case').addEventListener('click', () => {
+          const caseId = document.getElementById('case-id').value;
+          if (!caseId) return;
+          closeCaseBottomSheet();
+          openConfirmModal('Delete Case Entry', 'Are you sure you want to remove this case from this diary page?', () => {
+            appState.cases = appState.cases.filter((c) => c.id !== caseId);
+            saveAllState();
+            renderDiaryRegister();
+            showToast('Case entry deleted.', 'info');
+          });
+        });
+
+        // Appointment / Outside Bottom Sheet Controls & Form
+        document.getElementById('btn-close-appt-sheet').addEventListener('click', closeApptBottomSheet);
+        document.getElementById('appt-sheet').addEventListener('click', (e) => {
+          if (e.target.id === 'appt-sheet') closeApptBottomSheet();
+        });
+
+        document.getElementById('appt-date').addEventListener('change', updateApptDateStatus);
+        document.getElementById('appt-date').addEventListener('input', updateApptDateStatus);
+
+        document.getElementById('appt-outside-toggle').addEventListener('change', (e) => {
+          const catEl = document.getElementById('appt-category');
+          if (e.target.checked) {
+            catEl.value = 'Outside / Outstation';
+          } else if (catEl.value === 'Outside / Outstation') {
+            catEl.value = 'Client Consultation';
+          }
+        });
+
+        document.getElementById('appt-category').addEventListener('change', (e) => {
+          document.getElementById('appt-outside-toggle').checked = e.target.value === 'Outside / Outstation';
+        });
+
+        document.getElementById('appt-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          processSaveAppointment();
+        });
+
+        // Backup Modal Controls
+        document.getElementById('btn-close-backup').addEventListener('click', closeBackupModal);
+        document.getElementById('backup-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'backup-modal') closeBackupModal();
+        });
+        document.getElementById('btn-export-json').addEventListener('click', exportDiaryJson);
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            importDiaryJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('btn-load-sample').addEventListener('click', loadSampleCases);
+
+        // Confirm Modal Controls
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      // Initialize on DOMContentLoaded
+      document.addEventListener('DOMContentLoaded', () => {
+        loadAllState();
+        bindAllEvents();
+        const picker = document.getElementById('diary-date-picker');
+        if (picker) picker.value = appState.selectedDate;
+        renderDiaryRegister();
+      });
+    })();
+  </script>
+</body>
+</html>
+```
